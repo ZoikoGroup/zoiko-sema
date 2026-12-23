@@ -2,80 +2,252 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight, AudioLines, Bell, Boxes, BriefcaseBusiness, Building2, Calendar, CalendarCheck,
+  ChartColumnIncreasing, CircleCheck, Clapperboard, ClipboardCheck, CodeXml, Cpu, Crown, Database,
+  DatabaseBackup, FileSearch, FileText, Folder, Globe, GraduationCap, Headset, Heart, IdCard, Landmark, Laptop,
+  Layers, LayoutGrid, List, ListChecks, ListVideo, LockKeyhole, Mail, MessageCircle, MessageSquareText, Monitor,
+  Network, NotebookPen, Phone, Plug, Podcast, Search, Settings, ShieldCheck, ShieldUser, SlidersHorizontal,
+  Sparkle, SquareCheck, SquarePen, SquarePlus, Store, User, UserLock, Users, UsersRound, Video, type LucideIcon,
+} from "lucide-react";
+import MeetingMockup from "@/components/home/MeetingMockup";
 
 /* ---------------- Nav data ---------------- */
 
 type NavChild = { label: string; href: string; desc?: string };
 type NavItem = { title: string; url: string; children?: NavChild[] };
 
+type MegaColumn = { label: string; items: { label: string; href: string; icon: LucideIcon }[] };
+
+/* Products mega menu — also feeds the mobile accordion */
+const productColumns: MegaColumn[] = [
+  {
+    label: "Communicate",
+    items: [
+      { label: "Meetings", href: "/video-meetings", icon: Video },
+      { label: "Messaging", href: "/messaging", icon: MessageCircle },
+      { label: "Audio & Video Calls", href: "/audio-calls", icon: Phone },
+      { label: "Channels & Spaces", href: "/channels-spaces", icon: Users },
+      { label: "Meeting Clips", href: "/meeting-to-summary", icon: Clapperboard },
+    ],
+  },
+  {
+    label: "Collaborate",
+    items: [
+      { label: "Whiteboards", href: "/team-collaboration", icon: SquarePen },
+      { label: "Sema Docs", href: "/documents", icon: FileText },
+      { label: "Sema Notes", href: "/sema-notes", icon: NotebookPen },
+      { label: "Files & Sharing", href: "/files", icon: Folder },
+      { label: "Sema Search", href: "/search", icon: Search },
+    ],
+  },
+  {
+    label: "Organize & Execute",
+    items: [
+      { label: "Sema Mail", href: "/sema-mail", icon: Mail },
+      { label: "Sema Calendar", href: "/calendar", icon: Calendar },
+      { label: "Tasks & Decisions", href: "/tasks", icon: SquareCheck },
+      { label: "Follow-Ups", href: "/client-call-follow-up", icon: Bell },
+    ],
+  },
+];
+
+const productFeatured = {
+  title: "One connected workspace.",
+  image: "/navbar/products-team-laptop.webp",
+  imageAlt: "Three colleagues smiling at a laptop together",
+  ctaText: "Explore all products",
+  ctaHref: "/products",
+};
+
+/* Sema AI mega menu — also feeds the mobile accordion */
+const semaAiColumns: MegaColumn[] = [
+  {
+    label: "AI Intelligence",
+    items: [
+      { label: "Sema AI Overview", href: "/sema-ai", icon: Layers },
+      { label: "AI Meeting Summaries", href: "/ai-meetings", icon: ListVideo },
+      { label: "AI Transcription", href: "/meeting-to-summary", icon: AudioLines },
+      { label: "AI Notes & Search", href: "/sema-notes", icon: Search },
+      { label: "Sema Agent", href: "/sema-ai", icon: Sparkle },
+    ],
+  },
+  {
+    label: "Agentic Collaboration",
+    items: [
+      { label: "Meeting Steward", href: "/meeting-to-work", icon: CalendarCheck },
+      { label: "Live AI Studio", href: "/sema-ai", icon: Podcast },
+      { label: "Action Items & Follow-Ups", href: "/client-call-follow-up", icon: SquareCheck },
+      { label: "Action Review Queue", href: "/tasks", icon: List },
+      { label: "Work Graph", href: "/workforce-truth", icon: Network },
+    ],
+  },
+  {
+    label: "Responsible AI",
+    items: [
+      { label: "AI Governance", href: "/responsive-ai", icon: ShieldCheck },
+      { label: "AI Privacy & Security", href: "/privacy-data-protection", icon: LockKeyhole },
+      { label: "Human Oversight", href: "/responsive-ai", icon: Users },
+      { label: "AI Availability & Plan Eligibility", href: "/pricing", icon: Layers },
+    ],
+  },
+];
+
+const semaAiFeatured = {
+  title: "From intelligence to action.",
+  ctaText: "Discover Sema AI",
+  ctaHref: "/sema-ai",
+};
+
+/* Solutions mega menu — also feeds the mobile accordion */
+const solutionColumns: MegaColumn[] = [
+  {
+    label: "By Organization",
+    items: [
+      { label: "Individuals", href: "/individual-productivity", icon: User },
+      { label: "Freelancers & Consultants", href: "/freelancer-workflows", icon: UsersRound },
+      { label: "Small Businesses", href: "/business-communication", icon: Store },
+      { label: "Growing Teams", href: "/Personal-to-team", icon: UsersRound },
+      { label: "Large Enterprises", href: "/enterprise", icon: Building2 },
+      { label: "Nonprofits & Associations", href: "/solutions", icon: Heart },
+    ],
+  },
+  {
+    label: "By Industry",
+    items: [
+      { label: "Education", href: "/education", icon: GraduationCap },
+      { label: "Healthcare", href: "/healthcare", icon: SquarePlus },
+      { label: "Financial Services", href: "/financial-services", icon: Database },
+      { label: "Professional Services", href: "/solutions", icon: BriefcaseBusiness },
+      { label: "Technology", href: "/solutions", icon: Cpu },
+      { label: "Government & Public Sector", href: "/government", icon: Landmark },
+    ],
+  },
+  {
+    label: "By Department",
+    items: [
+      { label: "Executive Leadership", href: "/department-solutions", icon: Crown },
+      { label: "Sales & Marketing", href: "/marketing", icon: ChartColumnIncreasing },
+      { label: "Human Resources", href: "/department-solutions", icon: UsersRound },
+      { label: "Customer Service", href: "/customer-support", icon: Headset },
+      { label: "IT & Operations", href: "/department-solutions", icon: Layers },
+      { label: "Project Management", href: "/project-management", icon: ClipboardCheck },
+    ],
+  },
+  {
+    label: "By Use Case",
+    items: [
+      { label: "Hybrid & Remote Work", href: "/use-cases/remote-hybrid-work", icon: Laptop },
+      { label: "Team Collaboration", href: "/team-collaboration", icon: UsersRound },
+      { label: "Client Communication", href: "/client-call-follow-up", icon: MessageSquareText },
+      { label: "Meeting-to-Action Workflows", href: "/meeting-to-work", icon: CircleCheck },
+      { label: "Decision Tracking", href: "/team-decision-tracking", icon: ListChecks },
+      { label: "Regulated Communication", href: "/regulated-workflows", icon: ShieldCheck },
+    ],
+  },
+];
+
+/* Integrations mega menu — also feeds the mobile accordion */
+const zoikoEcosystem: { label: string; desc: string; href: string; icon: LucideIcon }[] = [
+  { label: "ZoikoTime", desc: "Workforce intelligence", href: "/zoikotime", icon: Calendar },
+  { label: "Zoiko Mail", desc: "Business correspondence", href: "https://zoikomail.com/", icon: Mail },
+  { label: "ZoikoiD", desc: "Identity & trust", href: "/zoiko-group", icon: IdCard },
+  { label: "Zoiko Local", desc: "Business telephony", href: "/zoiko-group", icon: Phone },
+];
+
+const integrationColumns: MegaColumn[] = [
+  {
+    label: "Apps & Developers",
+    items: [
+      { label: "Integrations Directory", href: "/integration-scalability", icon: LayoutGrid },
+      { label: "Calendar Integrations", href: "/calendar", icon: Calendar },
+      { label: "Identity Integrations", href: "/zoikotime-integrations", icon: UserLock },
+      { label: "Developer Documentation", href: "/developer-docs", icon: CodeXml },
+      { label: "API Integrations", href: "/developer-docs#api-families", icon: Layers },
+      { label: "Custom Integrations", href: "/contact-sales", icon: SlidersHorizontal },
+    ],
+  },
+];
+
+const integrationsFeatured = {
+  title: "Connect the tools you work with.",
+  image: "/navbar/integrations-team-laptop.webp",
+  imageAlt: "Two colleagues smiling at a laptop together",
+  ctaText: "Explore integrations",
+  ctaHref: "/integration-scalability",
+};
+
+/* Enterprise mega menu — also feeds the mobile accordion */
+const enterpriseColumns: MegaColumn[] = [
+  {
+    label: "Enterprise Platform",
+    items: [
+      { label: "Enterprise Overview", href: "/enterprise", icon: Layers },
+      { label: "Business Administration", href: "/teams-and-groups", icon: BriefcaseBusiness },
+      { label: "Admin Console", href: "/admin-console", icon: Monitor },
+      { label: "Identity & Access Management", href: "/security-compliance", icon: ShieldUser },
+      { label: "Deployment & Onboarding", href: "/contact-sales", icon: Boxes },
+      { label: "Sema Tracker", href: "/insights-analytics", icon: ChartColumnIncreasing },
+    ],
+  },
+  {
+    label: "Security & Governance",
+    items: [
+      { label: "Security & Trust Center", href: "/trust-center", icon: ShieldCheck },
+      { label: "Data Privacy", href: "/privacy-data-protection", icon: Database },
+      { label: "AI Governance", href: "/responsive-ai", icon: Cpu },
+      { label: "Audit & Reporting", href: "/compliance-audit", icon: FileSearch },
+      { label: "Data Retention", href: "/privacy", icon: DatabaseBackup },
+      { label: "Data Residency", href: "/trust-center", icon: Globe },
+    ],
+  },
+  {
+    label: "Enterprise Services",
+    items: [
+      { label: "Enterprise Support", href: "/customer-support", icon: Headset },
+      { label: "Implementation Services", href: "/contact-sales", icon: Settings },
+      { label: "Integration Services", href: "/integration-scalability", icon: Plug },
+      { label: "Procurement & Licensing", href: "/contact-sales", icon: FileText },
+      { label: "Volume Pricing", href: "/pricing", icon: Layers },
+    ],
+  },
+];
+
+const enterpriseFeatured = {
+  title: "Built for organizations that need control.",
+  image: "/navbar/enterprise-meeting.webp",
+  imageAlt: "Four colleagues in business dress talking around a meeting table",
+  ctaText: "Request a Demo",
+  ctaHref: "/get-a-demo",
+};
+
 const menuItems: NavItem[] = [
   {
     title: "Products",
     url: "/products",
-    children: [
-      { label: "Video Meetings", href: "/video-meetings", desc: "HD video meetings with screen sharing, recording, and live captions." },
-      { label: "Messaging", href: "/messaging", desc: "Secure team messaging with threads, reactions, and rich media." },
-      { label: "Audio Calls", href: "/audio-calls", desc: "Crystal-clear voice calls for one-to-one or group conversations." },
-      { label: "Sema Meet", href: "https://meet.zoikosema.com/login", desc: "Join, start, or schedule meetings with enterprise-grade controls." },
-      { label: "Channels & Spaces", href: "/channels-spaces", desc: "Organized team spaces for focused discussions and collaboration." },
-      { label: "Tasks & To-dos", href: "/tasks", desc: "Assign tasks, set due dates, and track progress in real time." },
-      { label: "Documents", href: "/documents", desc: "Create, store, and share documents with version history and permissions." },
-      { label: "Workflows", href: "/workflows", desc: "Automate approvals and processes across your team and tools." },
-      { label: "AI Meeting Summaries", href: "/ai-meetings", desc: "Automatic summaries, action items, and key decisions." },
-      { label: "AI Assistant", href: "/sema-ai", desc: "Your context-aware assistant across chats, meetings, and docs." },
-      { label: "Insights & Analytics", href: "/insights-analytics", desc: "Communication and collaboration insights to drive productivity." },
-      { label: "Confidential Mode", href: "/confidential-mode", desc: "Extra protection for sensitive conversations and shared content." },
-    ],
+    children: productColumns.flatMap((col) => col.items.map(({ label, href }) => ({ label, href }))),
+  },
+  {
+    title: "Sema AI",
+    url: "/sema-ai",
+    children: semaAiColumns.flatMap((col) => col.items.map(({ label, href }) => ({ label, href }))),
   },
   {
     title: "Solutions",
     url: "/solutions",
-    children: [
-      { label: "Enterprise Teams", href: "/enterprise", desc: "Scale communication, streamline workflows, and keep everyone aligned." },
-      { label: "Department Solutions", href: "/department-solutions", desc: "Tailored for IT, HR, Finance, Sales, and Operations teams." },
-      { label: "Hybrid & Remote Teams", href: "/solution-hybrid-remote", desc: "Empower distributed teams with secure, inclusive collaboration." },
-      { label: "Financial Services", href: "/financial-services", desc: "Secure communication and compliance for regulated institutions." },
-      { label: "Healthcare", href: "/healthcare", desc: "Protect patient data and improve care team collaboration." },
-      { label: "Government", href: "/government", desc: "Meet compliance standards and support public sector work securely." },
-      { label: "Security & Compliance", href: "/security-compliance", desc: "Enterprise-grade security, data protection, and regulatory compliance." },
-      { label: "Productivity & Efficiency", href: "/individual-productivity", desc: "Reduce manual work and boost team productivity with AI." },
-      { label: "Integration & Scalability", href: "/integration-scalability", desc: "Connect with the tools you use and scale with confidence." },
-    ],
+    children: solutionColumns.flatMap((col) => col.items.map(({ label, href }) => ({ label, href }))),
   },
   {
-    title: "Use Cases",
-    url: "/use-cases",
-    children: [
-      { label: "Team Collaboration", href: "/team-collaboration", desc: "Keep teams connected, aligned, and productive in one place." },
-      { label: "Project Management", href: "/project-collaboration", desc: "Plan, manage tasks, share updates, and deliver projects on time." },
-      { label: "Customer Support", href: "/customer-support", desc: "Resolve issues faster and deliver exceptional customer experiences." },
-      { label: "Education", href: "/education", desc: "Enable engaging learning, discussions, and collaboration for students and educators." },
-      { label: "Security & Compliance", href: "/zoikosema-secure-communication", desc: "Communicate securely with Confidential Mode and policy controls." },
-      { label: "Marketing", href: "/marketing", desc: "Launch campaigns, align teams, and move faster from idea to impact." },
-      { label: "Remote & Hybrid Work", href: "/use-cases/remote-hybrid-work", desc: "Empower distributed teams with secure, inclusive communication." },
-      { label: "Healthcare", href: "/use-case-healthcare", desc: "Improve care team communication and protect patient data." },
-      { label: "Government", href: "/government-use-case", desc: "Meet compliance standards and enhance public sector collaboration." },
-      { label: "Retail & eCommerce", href: "/retail-ecommerce", desc: "Connect teams across stores, warehouses, and HQ to serve customers better." },
-      { label: "Sales & Enablement", href: "/use-case-sales-enablement", desc: "Share content, track conversations, and close deals faster." },
-      { label: "Travel & Hospitality", href: "/usecase-travel-hospitality", desc: "Coordinate teams and deliver seamless guest experiences." },
-    ],
+    title: "Enterprise",
+    url: "/enterprise",
+    children: enterpriseColumns.flatMap((col) => col.items.map(({ label, href }) => ({ label, href }))),
   },
   {
-    title: "ZoikoTime",
-    url: "/zoikotime",
+    title: "Integrations",
+    url: "/integration-scalability",
     children: [
-      { label: "Overview", href: "/zoikotime/overview", desc: "See how ZoikoTime works and the value it delivers." },
-      { label: "Workforce Overview", href: "/zoikotime/workforce-overview", desc: "Real-time visibility into activity, status, and performance." },
-      { label: "Performance Analytics", href: "/zoikotime-performance-analytics", desc: "Insights and reports that help you drive productivity and outcomes." },
-      { label: "Compliance & Audit", href: "/compliance-audit", desc: "Audit trails, data retention, and policy compliance made simple." },
-      { label: "Time Tracking", href: "/zoikotime/time-tracking", desc: "Automatic time tracking with smart classification and accuracy." },
-      { label: "Break Management", href: "/break-management", desc: "Define breaks, enforce policies, and maintain healthy work habits." },
-      { label: "Alerts & Notifications", href: "/alerts-notifications", desc: "Custom alerts for inactivity, overtime, breaks, and policy events." },
-      { label: "Policies & Rules", href: "/policies-rules", desc: "Configure workforce policies, thresholds, and working schedules." },
-      { label: "Teams & Groups", href: "/teams-and-groups", desc: "Organize teams, set managers, and control access." },
-      { label: "Privacy & Data Protection", href: "/privacy", desc: "Privacy-first design with role-based access and data protection." },
-      { label: "Integrations", href: "/zoikotime-integrations", desc: "Connect ZoikoTime with Zoiko One, Zoiko Sema, and other tools." },
-      { label: "Settings", href: "/settings", desc: "General settings, billing, usage, and account preferences." },
+      ...zoikoEcosystem.map(({ label, href }) => ({ label, href })),
+      ...integrationColumns.flatMap((col) => col.items.map(({ label, href }) => ({ label, href }))),
     ],
   },
   { title: "Pricing", url: "/pricing" },
@@ -109,345 +281,6 @@ const menuItems: NavItem[] = [
     ],
   },
 ];
-
-/* ---------------- Products mega menu data ---------------- */
-
-type ProductLink = {
-  title: string;
-  desc: string;
-  href: string;
-  badge?: string;
-  icon: React.ReactNode;
-};
-
-type ProductColumn = {
-  label: string;
-  items: ProductLink[];
-};
-
-const productIcon = (children: React.ReactNode) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    {children}
-  </svg>
-);
-
-const productColumns: ProductColumn[] = [
-  {
-    label: "Communicate",
-    items: [
-      {
-        title: "Video Meetings",
-        desc: "HD video meetings with screen sharing, recording, and live captions.",
-        href: "/video-meetings",
-        icon: productIcon(<><polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" /></>),
-      },
-      {
-        title: "Messaging",
-        desc: "Secure team messaging with threads, reactions, and rich media.",
-        href: "/messaging",
-        icon: productIcon(<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />),
-      },
-      {
-        title: "Audio Calls",
-        desc: "Crystal-clear voice calls for one-to-one or group conversations.",
-        href: "/audio-calls",
-        icon: productIcon(<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />),
-      },
-      {
-        title: "Sema Meet",
-        desc: "Join, start, or schedule meetings with enterprise-grade controls.",
-        href: "https://meet.zoikosema.com/login",
-        icon: productIcon(<><polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" /></>),
-      },
-    ],
-  },
-  {
-    label: "Collaborate",
-    items: [
-      {
-        title: "Channels & Spaces",
-        desc: "Organized team spaces for focused discussions and collaboration.",
-        href: "/channels-spaces",
-        icon: productIcon(<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>),
-      },
-      {
-        title: "Tasks & To-dos",
-        desc: "Assign tasks, set due dates, and track progress in real time.",
-        href: "/tasks",
-        icon: productIcon(<><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M8 12l2.5 2.5L16 9" /></>),
-      },
-      {
-        title: "Documents",
-        desc: "Create, store, and share documents with version history and permissions.",
-        href: "/documents",
-        icon: productIcon(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></>),
-      },
-      {
-        title: "Workflows",
-        desc: "Automate approvals and processes across your team and tools.",
-        href: "/workflows",
-        icon: productIcon(<><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M6 9v6" /><circle cx="18" cy="12" r="3" /><path d="M9 6h3a3 3 0 0 1 3 3" /><path d="M9 18h3a3 3 0 0 0 3-3" /></>),
-      },
-    ],
-  },
-  {
-    label: "Intelligence",
-    items: [
-      {
-        title: "AI Meeting Summaries",
-        desc: "Automatic summaries, action items, and key decisions.",
-        href: "/ai-meetings",
-        badge: "AI-POWERED",
-        icon: <span className="text-[11px] font-bold">A+</span>,
-      },
-      {
-        title: "AI Assistant",
-        desc: "Your context-aware assistant across chats, meetings, and docs.",
-        href: "/sema-ai",
-        badge: "AI-POWERED",
-        icon: productIcon(<path d="M12 2l1.8 5.6L19 9l-5.2 1.4L12 16l-1.8-5.6L5 9l5.2-1.4z" />),
-      },
-      {
-        title: "Insights & Analytics",
-        desc: "Communication and collaboration insights to drive productivity.",
-        href: "/insights-analytics",
-        icon: productIcon(<polyline points="3 17 9 11 13 15 21 7" />),
-      },
-      {
-        title: "Confidential Mode",
-        desc: "Extra protection for sensitive conversations and shared content.",
-        href: "/confidential-mode",
-        badge: "SECURE",
-        icon: productIcon(<><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>),
-      },
-    ],
-  },
-];
-
-const productFeatured = {
-  eyebrow: "Featured",
-  title: "All-in-one team collaboration that just works.",
-  desc: "Messages, meetings, tasks, docs, and AI— together in one secure workspace.",
-  // TODO: swap in the real image URL/path here (e.g. "/Images/products-featured.webp")
-  image: "/Images/products-featured.png",
-  ctaText: "Explore all products",
-  ctaHref: "/products",
-  secondaryText: "See what's new",
-  secondaryHref: "/whats-new",
-};
-
-/* ---------------- Solutions mega menu data ---------------- */
-
-type SolutionLink = {
-  title: string;
-  desc: string;
-  href: string;
-  icon: React.ReactNode;
-};
-
-type SolutionColumn = {
-  label: string;
-  items: SolutionLink[];
-  
-};
-
-const solutionIcon = (children: React.ReactNode) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    {children}
-  </svg>
-);
-
-const solutionColumns: SolutionColumn[] = [
-  {
-    label: "By Team",
-   
-    items: [
-      {
-        title: "Enterprise Teams",
-        desc: "Scale communication, streamline workflows, and keep everyone aligned.",
-        href: "/enterprise",
-        icon: solutionIcon(<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>),
-      },
-      {
-        title: "Department Solutions",
-        desc: "Tailored for IT, HR, Finance, Sales, and Operations teams.",
-        href: "/department-solutions",
-        icon: solutionIcon(<><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></>),
-      },
-      {
-        title: "Hybrid & Remote Teams",
-        desc: "Empower distributed teams with secure, inclusive collaboration.",
-        href: "/solutions-hybrid-remote",
-        icon: solutionIcon(<><path d="M5 12.55a11 11 0 0 1 14.08 0" /><path d="M1.42 9a16 16 0 0 1 21.16 0" /><path d="M8.53 16.11a6 6 0 0 1 6.95 0" /><line x1="12" y1="20" x2="12.01" y2="20" /></>),
-      },
-    ],
-  },
-  {
-    label: "By Industry",
-   
-    items: [
-      {
-        title: "Financial Services",
-        desc: "Secure communication and compliance for regulated institutions.",
-        href: "/financial-services",
-        icon: solutionIcon(<><line x1="12" y1="20" x2="12" y2="10" /><line x1="18" y1="20" x2="18" y2="4" /><line x1="6" y1="20" x2="6" y2="16" /></>),
-      },
-      {
-        title: "Healthcare",
-        desc: "Protect patient data and improve care team collaboration.",
-        href: "/healthcare",
-        icon: solutionIcon(<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />),
-      },
-      {
-        title: "Government",
-        desc: "Meet compliance standards and support public sector work securely.",
-        href: "/government",
-        icon: solutionIcon(<><line x1="3" y1="22" x2="21" y2="22" /><line x1="6" y1="18" x2="6" y2="11" /><line x1="10" y1="18" x2="10" y2="11" /><line x1="14" y1="18" x2="14" y2="11" /><line x1="18" y1="18" x2="18" y2="11" /><polygon points="12 2 21 8 3 8" /></>),
-      },
-    ],
-  },
-  {
-    label: "By Business Need",
-  
-    items: [
-      {
-        title: "Security & Compliance",
-        desc: "Enterprise-grade security, data protection, and regulatory compliance.",
-        href: "/security-compliance",
-        icon: solutionIcon(<><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /><polyline points="9 15 11 17 15 13" /></>),
-      },
-      {
-        title: "Productivity & Efficiency",
-        desc: "Reduce manual work and boost team productivity with AI.",
-        href: "/productivity-intelligence",
-        icon: solutionIcon(<><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>),
-      },
-      {
-        title: "Integration & Scalability",
-        desc: "Connect with the tools you use and scale with confidence.",
-        href: "/integration-scalability",
-        icon: solutionIcon(<polyline points="3 17 9 11 13 15 21 7" />),
-      },
-    ],
-  },
-];
-
-const solutionsFeatured = {
-  eyebrow: "Featured",
-  title: "Secure communication that scales with your business.",
-  desc: "Zoiko Sema helps teams communicate confidently, collaborate intelligently, and stay compliant every step of the way.",
-  // TODO: swap in the real image URL/path here (e.g. "/Images/solutions-featured.webp")
-  image: "/Images/products-featured.png",
-  ctaText: "Explore all solutions",
-  ctaHref: "/solutions",
-  secondaryText: "Talk to our experts",
-  secondaryHref: "/contact-sales",
-};
-
-/* ---------------- Use Cases mega menu data ---------------- */
-
-type UseCaseLink = {
-  title: string;
-  desc: string;
-  href: string;
-  icon: React.ReactNode;
-};
-
-const caseIcon = (children: React.ReactNode) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    {children}
-  </svg>
-);
-
-const useCasesLeftColumn: UseCaseLink[] = [
-  {
-    title: "Team Collaboration",
-    desc: "Keep teams connected, aligned, and productive in one place.",
-    href: "/use-cases/team-collaboration",
-    icon: caseIcon(<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>),
-  },
-  {
-    title: "Project Management",
-    desc: "Plan, manage tasks, share updates, and deliver projects on time.",
-    href: "/project-management",
-    icon: caseIcon(<><path d="M20 7h-3a2 2 0 0 1-2-2V2" /><path d="M9 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z" /></>),
-  },
-  {
-    title: "Customer Support",
-    desc: "Resolve issues faster and deliver exceptional customer experiences.",
-    href: "/customer-support",
-    icon: caseIcon(<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />),
-  },
-  {
-    title: "Education",
-    desc: "Enable engaging learning, discussions, and collaboration for students and educators.",
-    href: "/education",
-    icon: caseIcon(<><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></>),
-  },
-  {
-    title: "Security & Compliance",
-    desc: "Communicate securely with Confidential Mode and policy controls.",
-    href: "/zoikosema-secure-communication",
-    icon: caseIcon(<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></>),
-  },
-  {
-    title: "Marketing",
-    desc: "Launch campaigns, align teams, and move faster from idea to impact.",
-    href: "/marketing",
-    icon: caseIcon(<><path d="M3 11l18-5v12L3 14v-3z" /><path d="M11.6 16.8a2 2 0 0 1-3.2 2.4L6 15" /></>),
-  },
-];
-
-const useCasesRightColumn: UseCaseLink[] = [
-  {
-    title: "Remote & Hybrid Work",
-    desc: "Empower distributed teams with secure, inclusive communication.",
-    href: "/use-cases/remote-hybrid-work",
-    icon: caseIcon(<><path d="M5 12.55a11 11 0 0 1 14.08 0" /><path d="M1.42 9a16 16 0 0 1 21.16 0" /><path d="M8.53 16.11a6 6 0 0 1 6.95 0" /><line x1="12" y1="20" x2="12.01" y2="20" /></>),
-  },
-  {
-    title: "Healthcare",
-    desc: "Improve care team communication and protect patient data.",
-    href: "/use-case-healthcare",
-    icon: caseIcon(<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />),
-  },
-  {
-    title: "Government",
-    desc: "Meet compliance standards and enhance public sector collaboration.",
-    href: "/government-use-case",
-    icon: caseIcon(<><line x1="3" y1="22" x2="21" y2="22" /><line x1="6" y1="18" x2="6" y2="11" /><line x1="10" y1="18" x2="10" y2="11" /><line x1="14" y1="18" x2="14" y2="11" /><line x1="18" y1="18" x2="18" y2="11" /><polygon points="12 2 21 8 3 8" /></>),
-  },
-  {
-    title: "Retail & eCommerce",
-    desc: "Connect teams across stores, warehouses, and HQ to serve customers better.",
-    href: "/retail-ecommerce",
-    icon: caseIcon(<><circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" /><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" /></>),
-  },
-  {
-    title: "Sales & Enablement",
-    desc: "Share content, track conversations, and close deals faster.",
-    href: "/use-cases/sales-enablement",
-    icon: caseIcon(<><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" y1="22" x2="4" y2="15" /></>),
-  },
-  {
-    title: "Travel & Hospitality",
-    desc: "Coordinate teams and deliver seamless guest experiences.",
-    href: "/usecase-travel-hospitality",
-    icon: caseIcon(<><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></>),
-  },
-];
-
-const useCasesFeatured = {
-  eyebrow: "Featured use case",
-  title: "Built for the way your teams work.",
-  desc: "Zoiko Sema adapts to your workflows so you can communicate, collaborate, and get more done—securely.",
-  // TODO: swap in the real image URL/path here (e.g. "/Images/use-cases-featured.webp")
-  image: "/Images/products-featured.png",
-  ctaText: "Explore all use cases",
-  ctaHref: "/use-cases",
-  secondaryText: "See customer stories",
-  secondaryHref: "/customer-stories",
-};
 
 /* ---------------- Resources mega menu data ---------------- */
 
@@ -576,124 +409,6 @@ const resourcesFeatured = {
   secondaryText: "Download resource library",
   secondaryHref: "/resources/downloads",
 };
-
-/* ---------------- ZoikoTime mega menu data ---------------- */
-
-type ZoikoTimeLink = {
-  title: string;
-  desc: string;
-  href: string;
-  icon: React.ReactNode;
-};
-
-const zoikoTimeIcon = (children: React.ReactNode) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    {children}
-  </svg>
-);
-
-const zoikoTimeColumns: ZoikoTimeLink[][] = [
-  [
-    {
-      title: "Overview",
-      desc: "See how ZoikoTime works and the value it delivers.",
-      href: "/zoikotime/overview",
-      icon: zoikoTimeIcon(<><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>),
-    },
-    {
-      title: "Workforce Overview",
-      desc: "Real-time visibility into activity, status, and performance.",
-      href: "/zoikotime/workforce-overview",
-      icon: zoikoTimeIcon(<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>),
-    },
-    {
-      title: "Performance Analytics",
-      desc: "Insights and reports that help you drive productivity and outcomes.",
-      href: "/zoikotime-performance-analytics",
-      icon: zoikoTimeIcon(<polyline points="3 17 9 11 13 15 21 7" />),
-    },
-    {
-      title: "Compliance & Audit",
-      desc: "Audit trails, data retention, and policy compliance made simple.",
-      href: "/compliance-audit",
-      icon: zoikoTimeIcon(<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></>),
-    },
-  ],
-  [
-    {
-      title: "Time Tracking",
-      desc: "Automatic time tracking with smart classification and accuracy.",
-      href: "/zoikotime/time-tracking",
-      icon: zoikoTimeIcon(<><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></>),
-    },
-    {
-      title: "Break Management",
-      desc: "Define breaks, enforce policies, and maintain healthy work habits.",
-      href: "/break-management",
-      icon: zoikoTimeIcon(<><path d="M18 8h1a4 4 0 0 1 0 8h-1" /><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" /><line x1="6" y1="2" x2="6" y2="4" /><line x1="10" y1="2" x2="10" y2="4" /><line x1="14" y1="2" x2="14" y2="4" /></>),
-    },
-    {
-      title: "Alerts & Notifications",
-      desc: "Custom alerts for inactivity, overtime, breaks, and policy events.",
-      href: "/alerts-notifications",
-      icon: zoikoTimeIcon(<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></>),
-    },
-    {
-      title: "Policies & Rules",
-      desc: "Configure workforce policies, thresholds, and working schedules.",
-      href: "/policies-rules",
-      icon: zoikoTimeIcon(<><line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" /></>),
-    },
-  ],
-  [
-    {
-      title: "Teams & Groups",
-      desc: "Organize teams, set managers, and control access.",
-      href: "/teams-and-groups",
-      icon: zoikoTimeIcon(<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>),
-    },
-    {
-      title: "Privacy & Data Protection",
-      desc: "Privacy-first design with role-based access and data protection.",
-      href: "/privacy",
-      icon: zoikoTimeIcon(<><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>),
-    },
-    {
-      title: "Integrations",
-      desc: "Connect ZoikoTime with Zoiko One, Zoiko Sema, and other tools.",
-      href: "/zoikotime-integrations",
-      icon: zoikoTimeIcon(<><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></>),
-    },
-    {
-      title: "Settings",
-      desc: "General settings, billing, usage, and account preferences.",
-      href: "/settings",
-      icon: zoikoTimeIcon(<><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></>),
-    },
-  ],
-];
-
-const zoikoTimeFeatured = {
-  eyebrow: "Platform highlight",
-  title: "Intelligent monitoring. Human trust.",
-  desc: "ZoikoTime helps you protect your people, improve performance, and build a culture of accountability.",
-  ctaText: "Open ZoikoTime Dashboard",
-  ctaHref: "/zoikotime",
-  secondaryText: "See how it works",
-  secondaryHref: "/how-it-works",
-};
-
-const zoikoTimeStats: { label: string; value: string; sub: string; subClass: string }[] = [
-  { label: "Active Now", value: "312", sub: "92% of team", subClass: "text-brand" },
-  { label: "Productive", value: "78%", sub: "+8% vs yesterday", subClass: "text-emerald-600" },
-  { label: "On Break", value: "24", sub: "7% of team", subClass: "text-gray-400" },
-];
-
-const zoikoTimeTeams: { name: string; pct: number; color: string }[] = [
-  { name: "Engineering", pct: 92, color: "#22C55E" },
-  { name: "Product", pct: 87, color: "#6366F1" },
-  { name: "Customer Success", pct: 81, color: "#93C5FD" },
-];
 
 /* ---------------- Sema Meet mega menu data ---------------- */
 
@@ -888,6 +603,38 @@ const workspaceGroups: WorkspaceGroup[] = [
 
 /* ---------------- Component ---------------- */
 
+function MegaMenuColumns({
+  columns,
+  rowClass,
+  columnClass,
+  onNavigate,
+}: {
+  columns: MegaColumn[];
+  rowClass: string;
+  columnClass: string;
+  onNavigate: () => void;
+}) {
+  return columns.map((col) => (
+    <div key={col.label} className={`border-r border-[#dcdff0] pr-1 ${columnClass}`}>
+      <p className="mb-2 text-[14px] font-bold uppercase text-[#2b2a80]">{col.label}</p>
+      <ul>
+        {col.items.map(({ label, href, icon: Icon }) => (
+          <li key={label}>
+            <Link
+              href={href}
+              onClick={onNavigate}
+              className={`flex items-center gap-[15px] text-[15px] font-medium leading-[1.35] transition-colors hover:text-brand ${rowClass}`}
+            >
+              <Icon size={26} strokeWidth={1.5} className="flex-shrink-0 text-[#3457e8]" aria-hidden="true" />
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
+}
+
 export default function Navbar() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
@@ -987,15 +734,15 @@ export default function Navbar() {
 
       <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
         {/* Full width, side padding as % of viewport instead of a max-width container */}
-        <div className="w-full px-[4%] xl:px-[5%]">
+        <div className="w-full px-[4%] xl:px-[2%] min-[1400px]:px-[5%]">
           <div className="h-16 sm:h-20 lg:h-[95px] flex items-center justify-between gap-3">
             {/* Logo */}
             <Link href="/" className="flex-shrink-0">
-              <img src="/logo.png" alt="Logo" className="h-8 sm:h-9 lg:h-10 w-auto" />
+              <img src="/logo.png" alt="Logo" className="h-8 sm:h-9 lg:h-10 xl:h-9 min-[1400px]:h-10 w-auto" />
             </Link>
 
             {/* Desktop Menu */}
-            <nav className="hidden lg:flex items-center gap-4 xl:gap-6 flex-1 justify-center">
+            <nav className="hidden xl:flex items-center gap-3 min-[1400px]:gap-5 2xl:gap-6 flex-1 justify-center">
               {menuItems.map((item) => (
                 <div
                   key={item.title}
@@ -1005,7 +752,7 @@ export default function Navbar() {
                 >
                   <Link
                     href={item.url}
-                    className="relative flex items-center gap-1 text-[13px] xl:text-[14px] font-semibold text-gray-800 group py-2 whitespace-nowrap"
+                    className="relative flex items-center gap-1 text-[13px] min-[1400px]:text-[14px] font-semibold text-gray-800 group py-2 whitespace-nowrap"
                   >
                     {item.title}
                     {item.children && (
@@ -1032,236 +779,165 @@ export default function Navbar() {
 
                   {item.children && openDropdown === item.title && (
                     item.title === "Products" ? (
-                      <div className="nav-dropdown absolute top-full -left-55 pt-2 z-20">
-                        <div className="w-[1300px] max-w-[95vw] rounded-2xl border border-gray-100 bg-white shadow-[0_24px_60px_rgba(15,15,40,0.16)] p-7">
-                          <div className="mb-6">
-                            <p className="text-[22px] font-bold text-gray-900">Products</p>
-                            <p className="text-[13px] text-gray-500 mt-1">
-                              Everything your team needs to communicate, collaborate, and get work done.
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                        <div className="flex w-[1284px] max-w-[95vw] rounded-2xl bg-white font-inter px-7 pt-6 pb-10 text-[#11142d] shadow-[0_24px_60px_rgba(15,15,40,0.22)]">
+                          <MegaMenuColumns
+                            columns={productColumns}
+                            columnClass="flex-1 not-first:pl-7"
+                            rowClass="min-h-[42px]"
+                            onNavigate={() => setOpenDropdown(null)}
+                          />
+                          <div className="w-[38%] flex-shrink-0 pl-7">
+                            <img
+                              src={productFeatured.image}
+                              alt={productFeatured.imageAlt}
+                              width={454}
+                              height={282}
+                              className="h-auto w-full rounded-xl"
+                            />
+                            <p className="mt-3 text-[22px] font-bold leading-[1.4] tracking-[-0.01em] text-[#2b2a80]">
+                              {productFeatured.title}
                             </p>
+                            <Link
+                              href={productFeatured.ctaHref}
+                              onClick={() => setOpenDropdown(null)}
+                              className="mt-1 inline-flex items-center gap-2 text-[15px] font-semibold text-[#3457e8] hover:underline"
+                            >
+                              {productFeatured.ctaText}
+                              <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
                           </div>
-
-                          <div className="grid grid-cols-[1fr_1fr_1fr_260px] gap-8">
-                            {productColumns.map((col) => (
-                              <div key={col.label}>
-                                <p className="text-[11px] font-bold tracking-wider text-brand uppercase mb-4">
-                                  {col.label}
-                                </p>
-                                <div className="flex flex-col gap-5">
-                                  {col.items.map((link) => (
-                                    <Link
-                                      key={link.title}
-                                      href={link.href}
-                                      onClick={() => setOpenDropdown(null)}
-                                      className="flex items-start gap-3 group"
-                                    >
-                                      <span className="w-8 h-8 rounded-lg bg-brand-light text-brand flex items-center justify-center flex-shrink-0">
-                                        {link.icon}
-                                      </span>
-                                      <span>
-                                        <span className="flex items-center gap-1.5 flex-wrap">
-                                          <span className="text-[13.5px] font-semibold text-gray-900 group-hover:text-brand transition-colors">
-                                            {link.title}
-                                          </span>
-                                          {link.badge && (
-                                            <span className="inline-flex items-center rounded-full bg-indigo-50 text-brand text-[9px] font-bold px-1.5 py-[3px] uppercase tracking-wide">
-                                              {link.badge}
-                                            </span>
-                                          )}
-                                        </span>
-                                        <span className="block text-[12px] text-gray-500 mt-1 leading-snug">
-                                          {link.desc}
-                                        </span>
-                                      </span>
-                                    </Link>
-                                  ))}
-                                </div>
-                              </div>
-                            ))}
-
-                            <div className="rounded-2xl bg-[#F4F6FE] border border-gray-100 p-5 flex flex-col">
-                              <span className="inline-flex items-center self-start rounded-full bg-white text-gray-500 text-[9px] font-bold px-2 py-1 uppercase tracking-wider border border-gray-100">
-                                {productFeatured.eyebrow}
+                        </div>
+                      </div>
+                    ) : item.title === "Sema AI" ? (
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                        <div className="flex w-[1182px] max-w-[95vw] rounded-2xl bg-white font-inter px-7 py-6 text-[#11142d] shadow-[0_24px_60px_rgba(15,15,40,0.22)]">
+                          <MegaMenuColumns
+                            columns={semaAiColumns}
+                            columnClass="flex-1 not-first:pl-4 nth-3:border-r-0"
+                            rowClass="min-h-[50px]"
+                            onNavigate={() => setOpenDropdown(null)}
+                          />
+                          <div className="w-[388px] flex-shrink-0 rounded-xl bg-[#dce3fb] px-[18px] pt-[17px] pb-[14px]">
+                            <div className="mb-[15px] flex items-center gap-3">
+                              <span className="flex h-[41px] w-[41px] flex-shrink-0 items-center justify-center rounded-lg bg-[#4a3fd0]">
+                                <img src="/Home/hero/sema-mark-white.webp" alt="" width={84} height={96} className="h-6 w-auto" />
                               </span>
-                              <p className="text-[15px] font-bold text-gray-900 mt-3 leading-snug">
-                                {productFeatured.title}
-                              </p>
-                              <p className="text-[12px] text-gray-500 mt-2 leading-relaxed">
-                                {productFeatured.desc}
-                              </p>
-                              <div
-                                className="mt-4 rounded-xl overflow-hidden aspect-video bg-gray-900 bg-cover bg-center"
-                                style={{ backgroundImage: `url(${productFeatured.image})` }}
-                              />
-                              <Link
-                                href={productFeatured.ctaHref}
-                                onClick={() => setOpenDropdown(null)}
-                                className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-brand text-white text-[13px] font-semibold py-2.5 hover:bg-brand-dark transition-colors"
-                              >
-                                {productFeatured.ctaText}
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                  <line x1="5" y1="12" x2="19" y2="12" />
-                                  <polyline points="12 5 19 12 12 19" />
-                                </svg>
-                              </Link>
-                              <Link
-                                href={productFeatured.secondaryHref}
-                                onClick={() => setOpenDropdown(null)}
-                                className="mt-2 text-center text-[12.5px] font-semibold text-brand hover:underline"
-                              >
-                                {productFeatured.secondaryText}
-                              </Link>
+                              <p className="text-[20px] font-bold tracking-[-0.01em]">{semaAiFeatured.title}</p>
                             </div>
+                            <MeetingMockup />
+                            <Link
+                              href={semaAiFeatured.ctaHref}
+                              onClick={() => setOpenDropdown(null)}
+                              className="mx-auto mt-[15px] flex h-[43px] w-[261px] items-center justify-center gap-[10px] rounded-lg border border-[#3457e8] text-[15px] font-semibold text-[#3457e8] transition-colors hover:bg-[#3457e8] hover:text-white"
+                            >
+                              {semaAiFeatured.ctaText}
+                              <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    ) : item.title === "Integrations" ? (
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                        <div className="flex w-[790px] max-w-[95vw] rounded-2xl bg-white font-inter pl-7 pr-3 py-6 text-[#11142d] shadow-[0_24px_60px_rgba(15,15,40,0.22)]">
+                          <div className="w-[223px] flex-shrink-0 border-r border-[#dcdff0] pr-[15px]">
+                            <p className="mb-2 text-[14px] font-bold uppercase text-[#2b2a80]">Zoiko Ecosystem</p>
+                            <ul className="divide-y divide-[#dcdff0]">
+                              {zoikoEcosystem.map(({ label, desc, href, icon: Icon }) => (
+                                <li key={label}>
+                                  <Link
+                                    href={href}
+                                    onClick={() => setOpenDropdown(null)}
+                                    className="flex h-[60px] items-center gap-[14px] transition-colors hover:text-brand"
+                                  >
+                                    <Icon size={31} strokeWidth={1.4} className="flex-shrink-0 text-[#3457e8]" aria-hidden="true" />
+                                    <span className="whitespace-nowrap leading-[1.25]">
+                                      <span className="block text-[16px] font-bold">{label}</span>
+                                      <span className="block text-[13px]">{desc}</span>
+                                    </span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          <MegaMenuColumns
+                            columns={integrationColumns}
+                            columnClass="flex-1 pl-6"
+                            rowClass="min-h-[41px] whitespace-nowrap"
+                            onNavigate={() => setOpenDropdown(null)}
+                          />
+                          <div className="w-[260px] flex-shrink-0 pl-5">
+                            <img
+                              src={integrationsFeatured.image}
+                              alt={integrationsFeatured.imageAlt}
+                              width={240}
+                              height={189}
+                              className="h-auto w-full rounded-xl"
+                            />
+                            <p className="mt-2 px-1 text-[20px] font-bold leading-[1.22] tracking-[-0.01em]">
+                              {integrationsFeatured.title}
+                            </p>
+                            <Link
+                              href={integrationsFeatured.ctaHref}
+                              onClick={() => setOpenDropdown(null)}
+                              className="ml-1 mt-2 inline-flex items-center gap-2 text-[15px] font-semibold text-[#3457e8]"
+                            >
+                              <span className="underline underline-offset-4">{integrationsFeatured.ctaText}</span>
+                              <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    ) : item.title === "Enterprise" ? (
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                        <div className="flex w-[1130px] max-w-[95vw] rounded-2xl bg-white font-inter px-[18px] py-6 text-[#11142d] shadow-[0_24px_60px_rgba(15,15,40,0.22)]">
+                          <MegaMenuColumns
+                            columns={enterpriseColumns}
+                            columnClass="flex-1 not-first:pl-[18px]"
+                            rowClass="min-h-[46px] pl-1"
+                            onNavigate={() => setOpenDropdown(null)}
+                          />
+                          <div className="w-[339px] flex-shrink-0 pl-[18px]">
+                            <img
+                              src={enterpriseFeatured.image}
+                              alt={enterpriseFeatured.imageAlt}
+                              width={322}
+                              height={200}
+                              className="w-full rounded-xl"
+                            />
+                            <p className="mt-[10px] px-1 text-[22px] font-bold leading-[1.25] tracking-[-0.01em]">
+                              {enterpriseFeatured.title}
+                            </p>
+                            <Link
+                              href={enterpriseFeatured.ctaHref}
+                              onClick={() => setOpenDropdown(null)}
+                              className="ml-1 mt-[14px] inline-flex h-10 items-center rounded-lg bg-[#3457e8] px-[25px] text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark"
+                            >
+                              {enterpriseFeatured.ctaText}
+                            </Link>
                           </div>
                         </div>
                       </div>
                     ) : item.title === "Solutions" ? (
                       <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
-                        <div className="w-[1300px] max-w-[95vw] rounded-2xl border border-gray-100 bg-white shadow-[0_24px_60px_rgba(15,15,40,0.16)] p-7">
-                          <div className="mb-6">
-                            <p className="text-[22px] font-bold text-gray-900">Solutions</p>
-                            <p className="text-[13px] text-gray-500 mt-1">
-                              Purpose-built solutions for secure communication and intelligent collaboration.
-                            </p>
+                        <div className="w-[1106px] max-w-[95vw] rounded-2xl bg-white font-inter px-[33px] pt-6 pb-[14px] text-[#11142d] shadow-[0_24px_60px_rgba(15,15,40,0.22)]">
+                          <div className="flex">
+                            <MegaMenuColumns
+                              columns={solutionColumns}
+                              columnClass="flex-auto not-first:pl-[18px] last:border-r-0"
+                              rowClass="min-h-[38px] whitespace-nowrap"
+                              onNavigate={() => setOpenDropdown(null)}
+                            />
                           </div>
-
-                          <div className="grid grid-cols-[1fr_1fr_1fr_320px] gap-8">
-                            {solutionColumns.map((col) => (
-                              <div key={col.label} className="flex flex-col">
-                                <p className="text-[11px] font-bold tracking-wider text-brand uppercase mb-4">
-                                  {col.label}
-                                </p>
-                                <div className="flex flex-col gap-5">
-                                  {col.items.map((link) => (
-                                    <Link
-                                      key={link.title}
-                                      href={link.href}
-                                      onClick={() => setOpenDropdown(null)}
-                                      className="flex items-start gap-3 group"
-                                    >
-                                      <span className="w-8 h-8 rounded-lg bg-brand-light text-brand flex items-center justify-center flex-shrink-0">
-                                        {link.icon}
-                                      </span>
-                                      <span>
-                                        <span className="text-[13.5px] font-semibold text-gray-900 group-hover:text-brand transition-colors">
-                                          {link.title}
-                                        </span>
-                                        <span className="block text-[12px] text-gray-500 mt-1 leading-snug">
-                                          {link.desc}
-                                        </span>
-                                      </span>
-                                    </Link>
-                                  ))}
-                                </div>
-                               
-                              </div>
-                            ))}
-
-                            <div className="rounded-2xl bg-[#F4F6FE] border border-gray-100 p-5 flex flex-col">
-                              <span className="inline-flex items-center self-start rounded-full bg-white text-gray-500 text-[9px] font-bold px-2 py-1 uppercase tracking-wider border border-gray-100">
-                                {solutionsFeatured.eyebrow}
-                              </span>
-                              <p className="text-[15px] font-bold text-gray-900 mt-3 leading-snug">
-                                {solutionsFeatured.title}
-                              </p>
-                              <p className="text-[12px] text-gray-500 mt-2 leading-relaxed">
-                                {solutionsFeatured.desc}
-                              </p>
-                              <div
-                                className="mt-4 rounded-xl overflow-hidden aspect-video bg-gray-900 bg-cover bg-center"
-                                style={{ backgroundImage: `url(${solutionsFeatured.image})` }}
-                              />
-                              <Link
-                                href={solutionsFeatured.ctaHref}
-                                onClick={() => setOpenDropdown(null)}
-                                className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-brand text-white text-[13px] font-semibold py-2.5 hover:bg-brand-dark transition-colors"
-                              >
-                                {solutionsFeatured.ctaText}
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                  <line x1="5" y1="12" x2="19" y2="12" />
-                                  <polyline points="12 5 19 12 12 19" />
-                                </svg>
-                              </Link>
-                              <Link
-                                href={solutionsFeatured.secondaryHref}
-                                onClick={() => setOpenDropdown(null)}
-                                className="mt-2 text-center text-[12.5px] font-semibold text-brand hover:underline"
-                              >
-                                {solutionsFeatured.secondaryText}
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : item.title === "Use Cases" ? (
-                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
-                        <div className="w-[1300px] max-w-[95vw] rounded-2xl border border-gray-100 bg-white shadow-[0_24px_60px_rgba(15,15,40,0.16)] p-7">
-                          <div className="mb-6">
-                            <p className="text-[22px] font-bold text-gray-900">Use Cases</p>
-                            <p className="text-[13px] text-gray-500 mt-1">
-                              Real-world ways teams and organizations use Zoiko Sema to communicate and get work done.
-                            </p>
-                          </div>
-
-                          <div className="grid grid-cols-[1fr_1fr_320px] gap-8">
-                            {[useCasesLeftColumn, useCasesRightColumn].map((column, ci) => (
-                              <div key={ci} className="flex flex-col gap-5">
-                                {column.map((link) => (
-                                  <Link
-                                    key={link.title}
-                                    href={link.href}
-                                    onClick={() => setOpenDropdown(null)}
-                                    className="flex items-start gap-3 group"
-                                  >
-                                    <span className="w-8 h-8 rounded-lg bg-brand-light text-brand flex items-center justify-center flex-shrink-0">
-                                      {link.icon}
-                                    </span>
-                                    <span>
-                                      <span className="text-[13.5px] font-semibold text-gray-900 group-hover:text-brand transition-colors">
-                                        {link.title}
-                                      </span>
-                                      <span className="block text-[12px] text-gray-500 mt-1 leading-snug">
-                                        {link.desc} <span className="text-gray-400">→</span>
-                                      </span>
-                                    </span>
-                                  </Link>
-                                ))}
-                              </div>
-                            ))}
-
-                            <div className="rounded-2xl bg-[#F4F6FE] border border-gray-100 p-5 flex flex-col">
-                              <span className="inline-flex items-center self-start rounded-full bg-brand text-white text-[9px] font-bold px-2 py-1 uppercase tracking-wider">
-                                {useCasesFeatured.eyebrow}
-                              </span>
-                              <p className="text-[15px] font-bold text-gray-900 mt-3 leading-snug">
-                                {useCasesFeatured.title}
-                              </p>
-                              <p className="text-[12px] text-gray-500 mt-2 leading-relaxed">
-                                {useCasesFeatured.desc}
-                              </p>
-                              <div
-                                className="mt-4 rounded-xl overflow-hidden aspect-video bg-gray-900 bg-cover bg-center"
-                                style={{ backgroundImage: `url(${useCasesFeatured.image})` }}
-                              />
-                              <Link
-                                href={useCasesFeatured.ctaHref}
-                                onClick={() => setOpenDropdown(null)}
-                                className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-brand text-white text-[13px] font-semibold py-2.5 hover:bg-brand-dark transition-colors"
-                              >
-                                {useCasesFeatured.ctaText}
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                  <line x1="5" y1="12" x2="19" y2="12" />
-                                  <polyline points="12 5 19 12 12 19" />
-                                </svg>
-                              </Link>
-                              <Link
-                                href={useCasesFeatured.secondaryHref}
-                                onClick={() => setOpenDropdown(null)}
-                                className="mt-2 text-center text-[12.5px] font-semibold text-brand hover:underline"
-                              >
-                                {useCasesFeatured.secondaryText}
-                              </Link>
-                            </div>
+                          <div className="mx-5 mt-6 border-t border-[#dcdff0] pt-[14px]">
+                            <Link
+                              href="/solutions"
+                              onClick={() => setOpenDropdown(null)}
+                              className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#3457e8] hover:underline"
+                            >
+                              Explore all solutions
+                              <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
                           </div>
                         </div>
                       </div>
@@ -1365,129 +1041,6 @@ export default function Navbar() {
                                 </svg>
                               </Link>
                             </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : item.title === "ZoikoTime" ? (
-                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
-                        <div className="w-[1300px] max-w-[95vw] rounded-2xl bg-[#F3F4F8] p-3 shadow-[0_24px_60px_rgba(15,15,40,0.16)] flex gap-3 items-stretch">
-                          {/* Left card */}
-                          <div className="flex-1 rounded-2xl border border-gray-100 bg-white p-7">
-                            <div className="mb-6 flex items-start gap-3">
-                              <span className="w-12 h-12 rounded-full bg-brand-light text-brand flex items-center justify-center flex-shrink-0">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                  <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
-                                </svg>
-                              </span>
-                              <div>
-                                <p className="text-[22px] font-bold text-gray-900">ZoikoTime</p>
-                                <p className="text-[13px] text-gray-500 mt-1">
-                                  Workforce assurance and performance intelligence for modern teams.
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-x-10 gap-y-7">
-                              {zoikoTimeColumns.map((column, ci) => (
-                                <div key={ci} className="flex flex-col gap-7">
-                                  {column.map((link) => (
-                                    <Link
-                                      key={link.title}
-                                      href={link.href}
-                                      onClick={() => setOpenDropdown(null)}
-                                      className="flex items-start gap-3 group"
-                                    >
-                                      <span className="text-brand mt-0.5 flex-shrink-0">{link.icon}</span>
-                                      <span>
-                                        <span className="block text-[13.5px] font-semibold text-gray-900 group-hover:text-brand transition-colors">
-                                          {link.title}
-                                        </span>
-                                        <span className="block text-[12px] text-gray-500 mt-1 leading-snug">
-                                          {link.desc} <span className="text-gray-400">→</span>
-                                        </span>
-                                      </span>
-                                    </Link>
-                                  ))}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* Right card */}
-                          <div className="w-[340px] flex-shrink-0 rounded-2xl border border-gray-100 bg-white p-6 flex flex-col">
-                            <span className="inline-flex items-center self-start rounded-full bg-brand text-white text-[9px] font-bold px-2 py-1 uppercase tracking-wider">
-                              {zoikoTimeFeatured.eyebrow}
-                            </span>
-                            <p className="text-[17px] font-bold text-gray-900 mt-3 leading-snug">
-                              {zoikoTimeFeatured.title}
-                            </p>
-                            <p className="text-[12px] text-gray-500 mt-2 leading-relaxed">
-                              {zoikoTimeFeatured.desc}
-                            </p>
-
-                            {/* Mini dashboard mock */}
-                            <div className="mt-4 rounded-xl border border-gray-100 p-4">
-                              <div className="flex items-center justify-between mb-3.5">
-                                <p className="text-[10.5px] font-bold text-gray-900 uppercase tracking-wide">
-                                  Workforce Overview
-                                </p>
-                                <p className="text-[10px] text-gray-400 whitespace-nowrap">Live • Updated just now</p>
-                              </div>
-
-                              <div className="grid grid-cols-3 gap-2 mb-4">
-                                {zoikoTimeStats.map((stat) => (
-                                  <div key={stat.label}>
-                                    <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1 leading-tight">
-                                      {stat.label}
-                                    </p>
-                                    <p className="text-[17px] font-bold text-gray-900 leading-tight">{stat.value}</p>
-                                    <p className={`text-[9.5px] mt-0.5 ${stat.subClass}`}>{stat.sub}</p>
-                                  </div>
-                                ))}
-                              </div>
-
-                              <p className="text-[10.5px] font-semibold text-gray-700 mb-2">Top Teams</p>
-                              <div className="flex flex-col gap-2">
-                                {zoikoTimeTeams.map((team) => (
-                                  <div key={team.name} className="flex items-center gap-2">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400 flex-shrink-0">
-                                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
-                                    </svg>
-                                    <span className="text-[10.5px] text-gray-600 w-[84px] flex-shrink-0 truncate">
-                                      {team.name}
-                                    </span>
-                                    <span className="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden">
-                                      <span
-                                        className="block h-full rounded-full"
-                                        style={{ width: `${team.pct}%`, backgroundColor: team.color }}
-                                      />
-                                    </span>
-                                    <span className="text-[10.5px] font-semibold text-gray-700 w-8 flex-shrink-0 text-right">
-                                      {team.pct}%
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-
-                            <Link
-                              href={zoikoTimeFeatured.ctaHref}
-                              onClick={() => setOpenDropdown(null)}
-                              className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-brand text-white text-[13px] font-semibold py-2.5 hover:bg-brand-dark transition-colors"
-                            >
-                              {zoikoTimeFeatured.ctaText}
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="5" y1="12" x2="19" y2="12" />
-                                <polyline points="12 5 19 12 12 19" />
-                              </svg>
-                            </Link>
-                            <Link
-                              href={zoikoTimeFeatured.secondaryHref}
-                              onClick={() => setOpenDropdown(null)}
-                              className="mt-2 text-center text-[12.5px] font-semibold text-brand hover:underline"
-                            >
-                              {zoikoTimeFeatured.secondaryText}
-                            </Link>
                           </div>
                         </div>
                       </div>
@@ -1608,7 +1161,7 @@ export default function Navbar() {
             </nav>
 
             {/* Desktop right side */}
-            <div className="hidden lg:flex items-center gap-2.5 xl:gap-3 flex-shrink-0">
+            <div className="hidden xl:flex items-center gap-2 min-[1400px]:gap-3 flex-shrink-0">
               <Link
                 href="https://meet.zoikosema.com/login"
                 className="text-[13px] xl:text-[14px] font-semibold text-[#1A1D2E] hover:text-brand transition-colors whitespace-nowrap"
@@ -1617,13 +1170,13 @@ export default function Navbar() {
               </Link>
               <Link
                 href="/contact-sales"
-                className="border border-brand text-brand px-4 xl:px-5 py-2 xl:py-2.5 rounded-[8px] text-[12.5px] xl:text-[13.5px] font-medium hover:bg-brand-light transition-colors whitespace-nowrap"
+                className="border border-brand text-brand px-3 min-[1400px]:px-5 py-2 xl:py-2.5 rounded-[8px] text-[12.5px] xl:text-[13.5px] font-medium hover:bg-brand-light transition-colors whitespace-nowrap"
               >
                 Contact Sales
               </Link>
               <Link
                 href="/start-free"
-                className="bg-brand text-white px-4 xl:px-5 py-2 xl:py-2.5 rounded-[8px] text-[12.5px] xl:text-[13.5px] font-medium hover:bg-brand-dark transition-colors whitespace-nowrap"
+                className="bg-brand text-white px-3 min-[1400px]:px-5 py-2 xl:py-2.5 rounded-[8px] text-[12.5px] xl:text-[13.5px] font-medium hover:bg-brand-dark transition-colors whitespace-nowrap"
               >
                 Start Free
               </Link>
@@ -1650,7 +1203,7 @@ export default function Navbar() {
             </div>
 
             {/* Mobile: grid + hamburger */}
-            <div className="flex lg:hidden items-center gap-2 flex-shrink-0">
+            <div className="flex xl:hidden items-center gap-2 flex-shrink-0">
               <button
                 ref={gridBtnRef}
                 onClick={() => setWorkspaceOpen((v) => !v)}
@@ -1696,7 +1249,7 @@ export default function Navbar() {
           {/* Mobile Dropdown */}
           {mobileMenu && (
             <div
-              className="mobile-menu-enter lg:hidden py-5 border-t max-h-[calc(100vh-64px)] overflow-y-auto"
+              className="mobile-menu-enter xl:hidden py-5 border-t max-h-[calc(100vh-64px)] overflow-y-auto"
               style={{ borderColor: "rgba(71,71,135,0.12)" }}
             >
               <div className="flex flex-col gap-1">
