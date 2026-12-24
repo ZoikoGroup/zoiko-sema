@@ -420,7 +420,7 @@ export default function RootLayout({
         className={`${plusJakartaSans.className} min-h-full flex flex-col`}
       >
         <Navbar />
-        <main className="pt-24">
+        <main className="pt-24 xl:pt-28">
           {children}
         </main>
         <Footer />
