@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, AudioLines, Bell, Boxes, BriefcaseBusiness, Building2, Calendar, CalendarCheck,
   ChartColumnIncreasing, CircleCheck, Clapperboard, ClipboardCheck, CodeXml, Cpu, Crown, Database,
-  DatabaseBackup, FileSearch, FileText, Folder, Globe, GraduationCap, Headset, Heart, IdCard, Landmark, Laptop,
+  DatabaseBackup, Download, FileSearch, FileText, Folder, Globe, GraduationCap, Headset, Heart, IdCard, Landmark, Laptop,
   Layers, LayoutGrid, List, ListChecks, ListVideo, LockKeyhole, Mail, MessageCircle, MessageSquareText, Monitor,
   Network, NotebookPen, Phone, Plug, Podcast, Search, Settings, ShieldCheck, ShieldUser, SlidersHorizontal,
   Sparkle, SquareCheck, SquarePen, SquarePlus, Store, User, UserLock, Users, UsersRound, Video, type LucideIcon,
@@ -250,7 +250,6 @@ const menuItems: NavItem[] = [
       ...integrationColumns.flatMap((col) => col.items.map(({ label, href }) => ({ label, href }))),
     ],
   },
-  { title: "Pricing", url: "/pricing" },
   {
     title: "Resources",
     url: "/resources",
@@ -269,6 +268,7 @@ const menuItems: NavItem[] = [
       { label: "Partners", href: "/partners", desc: "Work with Zoiko Sema as a partner." },
     ],
   },
+  { title: "Pricing", url: "/pricing" },
   {
     title: "Sema Meet",
     url: "/sema-meet",
@@ -281,6 +281,24 @@ const menuItems: NavItem[] = [
     ],
   },
 ];
+
+/* ---------------- Top utility bar data ---------------- */
+
+type UtilityLink = { label: string; href: string; icon?: LucideIcon };
+
+/* Also listed at the bottom of the mobile menu */
+const utilityLinksLeft: UtilityLink[] = [
+  { label: "Security & Trust", href: "/trust-center" },
+  { label: "Help Center", href: "/help-center" },
+  { label: "Download", href: "/download", icon: Download },
+];
+
+const utilityLinksRight: UtilityLink[] = [
+  { label: "Join a Meeting", href: "/join-a-meeting" },
+  { label: "Host a Meeting", href: "/sema-meet/start" },
+];
+
+const signInLink: UtilityLink = { label: "Sign In", href: "https://meet.zoikosema.com/login" };
 
 /* ---------------- Resources mega menu data ---------------- */
 
@@ -603,6 +621,15 @@ const workspaceGroups: WorkspaceGroup[] = [
 
 /* ---------------- Component ---------------- */
 
+function UtilityBarLink({ label, href, icon: Icon }: UtilityLink) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-2 transition-colors hover:text-brand">
+      {label}
+      {Icon && <Icon size={18} strokeWidth={1.8} aria-hidden="true" />}
+    </Link>
+  );
+}
+
 function MegaMenuColumns({
   columns,
   rowClass,
@@ -733,9 +760,33 @@ export default function Navbar() {
       `}</style>
 
       <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
+        {/* Top utility bar (desktop) — its links move into the mobile menu below xl */}
+        <div className="hidden xl:block bg-[#DCE9FF]">
+          <div className="flex h-10 items-center justify-between px-[2%] text-[14px] font-medium text-[#11142d] whitespace-nowrap">
+            <div className="flex items-center gap-9">
+              {utilityLinksLeft.map((link) => (
+                <UtilityBarLink key={link.label} {...link} />
+              ))}
+            </div>
+            <div className="flex items-center gap-8">
+              {utilityLinksRight.map((link) => (
+                <UtilityBarLink key={link.label} {...link} />
+              ))}
+              <div className="flex items-center gap-5">
+                <UtilityBarLink {...signInLink} />
+                <span className="h-4 w-px bg-[#9fb0d6]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2">
+                  <Globe size={18} strokeWidth={1.8} aria-hidden="true" />
+                  EN
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Full width, side padding as % of viewport instead of a max-width container */}
         <div className="w-full px-[4%] xl:px-[2%] min-[1400px]:px-[5%]">
-          <div className="h-16 sm:h-20 lg:h-[95px] flex items-center justify-between gap-3">
+          <div className="h-16 sm:h-20 lg:h-[95px] xl:h-[72px] flex items-center justify-between gap-3">
             {/* Logo */}
             <Link href="/" className="flex-shrink-0">
               <img src="/logo.png" alt="Logo" className="h-8 sm:h-9 lg:h-10 xl:h-9 min-[1400px]:h-10 w-auto" />
@@ -779,7 +830,7 @@ export default function Navbar() {
 
                   {item.children && openDropdown === item.title && (
                     item.title === "Products" ? (
-                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[93px] pt-5 z-20">
                         <div className="flex w-[1284px] max-w-[95vw] rounded-2xl bg-white font-inter px-7 pt-6 pb-10 text-[#11142d] shadow-[0_24px_60px_rgba(15,15,40,0.22)]">
                           <MegaMenuColumns
                             columns={productColumns}
@@ -810,7 +861,7 @@ export default function Navbar() {
                         </div>
                       </div>
                     ) : item.title === "Sema AI" ? (
-                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[93px] pt-5 z-20">
                         <div className="flex w-[1182px] max-w-[95vw] rounded-2xl bg-white font-inter px-7 py-6 text-[#11142d] shadow-[0_24px_60px_rgba(15,15,40,0.22)]">
                           <MegaMenuColumns
                             columns={semaAiColumns}
@@ -838,7 +889,7 @@ export default function Navbar() {
                         </div>
                       </div>
                     ) : item.title === "Integrations" ? (
-                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[93px] pt-5 z-20">
                         <div className="flex w-[790px] max-w-[95vw] rounded-2xl bg-white font-inter pl-7 pr-3 py-6 text-[#11142d] shadow-[0_24px_60px_rgba(15,15,40,0.22)]">
                           <div className="w-[223px] flex-shrink-0 border-r border-[#dcdff0] pr-[15px]">
                             <p className="mb-2 text-[14px] font-bold uppercase text-[#2b2a80]">Zoiko Ecosystem</p>
@@ -889,7 +940,7 @@ export default function Navbar() {
                         </div>
                       </div>
                     ) : item.title === "Enterprise" ? (
-                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[93px] pt-5 z-20">
                         <div className="flex w-[1130px] max-w-[95vw] rounded-2xl bg-white font-inter px-[18px] py-6 text-[#11142d] shadow-[0_24px_60px_rgba(15,15,40,0.22)]">
                           <MegaMenuColumns
                             columns={enterpriseColumns}
@@ -919,7 +970,7 @@ export default function Navbar() {
                         </div>
                       </div>
                     ) : item.title === "Solutions" ? (
-                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[93px] pt-5 z-20">
                         <div className="w-[1106px] max-w-[95vw] rounded-2xl bg-white font-inter px-[33px] pt-6 pb-[14px] text-[#11142d] shadow-[0_24px_60px_rgba(15,15,40,0.22)]">
                           <div className="flex">
                             <MegaMenuColumns
@@ -942,7 +993,7 @@ export default function Navbar() {
                         </div>
                       </div>
                     ) : item.title === "Resources" ? (
-                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[93px] pt-5 z-20">
                         <div className="w-[1300px] max-w-[95vw] rounded-2xl border border-gray-100 bg-white shadow-[0_24px_60px_rgba(15,15,40,0.16)] p-7">
                           <div className="mb-6 flex items-start gap-3">
                             <span className="w-10 h-10 rounded-xl bg-brand-light text-brand flex items-center justify-center flex-shrink-0">
@@ -1045,7 +1096,7 @@ export default function Navbar() {
                         </div>
                       </div>
                     ) : item.title === "Sema Meet" ? (
-                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[65px] pt-2 z-20">
+                      <div className="nav-dropdown fixed left-1/2 -translate-x-1/2 top-[93px] pt-5 z-20">
                         <div className="w-[970px] max-w-[95vw] rounded-2xl border border-gray-100 bg-white shadow-[0_24px_60px_rgba(15,15,40,0.16)] p-6 flex gap-6">
                           <div className="flex-1 pr-6">
                             <div className="mb-6 flex items-start gap-3">
@@ -1162,12 +1213,6 @@ export default function Navbar() {
 
             {/* Desktop right side */}
             <div className="hidden xl:flex items-center gap-2 min-[1400px]:gap-3 flex-shrink-0">
-              <Link
-                href="https://meet.zoikosema.com/login"
-                className="text-[13px] xl:text-[14px] font-semibold text-[#1A1D2E] hover:text-brand transition-colors whitespace-nowrap"
-              >
-                Log in
-              </Link>
               <Link
                 href="/contact-sales"
                 className="border border-brand text-brand px-3 min-[1400px]:px-5 py-2 xl:py-2.5 rounded-[8px] text-[12.5px] xl:text-[13.5px] font-medium hover:bg-brand-light transition-colors whitespace-nowrap"
@@ -1318,12 +1363,23 @@ export default function Navbar() {
 
                 <div className="my-3 h-px" style={{ background: "rgba(71,71,135,0.1)" }} />
 
+                {[...utilityLinksLeft, ...utilityLinksRight].map((link) => (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMobileMenu(false)}
+                    className="px-4 py-2.5 rounded-xl text-[14px] font-medium text-gray-600 hover:bg-brand-light hover:text-brand transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+
                 <Link
-                  href="https://meet.zoikosema.com/login"
+                  href={signInLink.href}
                   onClick={() => setMobileMenu(false)}
                   className="flex items-center justify-center px-5 py-3 rounded-full font-semibold text-[#1A1D2E]"
                 >
-                  Log in
+                  {signInLink.label}
                 </Link>
 
                 <Link
@@ -1362,8 +1418,8 @@ export default function Navbar() {
             className="ws-panel-enter fixed z-[70] bg-white overflow-y-auto
                        inset-x-3 top-[72px] bottom-3 rounded-2xl
                        sm:inset-x-6 sm:top-20
-                       md:inset-x-auto md:bottom-auto md:top-[76px] md:right-[4%] xl:right-[5%]
-                       md:w-[563px] md:max-h-[85vh] md:rounded-2xl"
+                       md:inset-x-auto md:bottom-auto md:top-[76px] xl:top-[116px] md:right-[4%] xl:right-[5%]
+                       md:w-[563px] md:max-h-[85vh] xl:max-h-[calc(100vh-132px)] md:rounded-2xl"
             style={{ boxShadow: "0 24px 60px rgba(15,15,40,0.22)" }}
           >
             {/* Header */}
