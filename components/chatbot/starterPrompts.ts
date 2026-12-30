@@ -1,25 +1,94 @@
 /**
- * Page-aware starter prompts (ZS-CB-WF-001 Phase 7). Page context selects
- * which fixed prompt list to show — it never feeds page HTML, form values,
- * query parameters, or any other page state into the assistant itself
- * (WF-05). Falls back to the homepage set for any route not listed here.
+ * Page-aware starter cards (ZS-CB-WF-001 Phase 7). Page context selects
+ * which fixed "Recommended" pair to show — it never feeds page HTML, form
+ * values, query parameters, or any other page state into the assistant
+ * itself (WF-05). Falls back to the homepage set for any route not listed.
+ *
+ * A card either sends a fixed `prompt` to the assistant, or navigates to a
+ * real, known `href` (never a model-chosen destination).
  */
 
-const STARTER_PROMPTS: Record<string, string[]> = {
-  "/": ["What is Zoiko Sema?", "Explore plans", "Meetings & AI", "Get started"],
-  "/pricing": ["Compare plans", "Which plan includes AI?", "Team vs Business", "Talk to sales"],
-  "/ai-meetings": ["Meeting features", "AI summaries", "Security & privacy", "Get started"],
-  "/messaging": ["Channels & spaces", "Search & files", "Team collaboration", "Plans"],
-  "/audio-calls": ["Audio/video calling", "Supported use cases", "Plans", "Get started"],
-  "/compliance": ["Data protection", "Admin controls", "Privacy", "Contact security/privacy team"],
-  "/customer-support": ["Sign in", "Account help", "Product documentation", "Contact support"],
-  "/help-center": ["Sign in", "Account help", "Product documentation", "Contact support"],
+export type StarterIcon =
+  | "calendar"
+  | "headset"
+  | "doc"
+  | "star"
+  | "help"
+  | "person"
+  | "shield"
+  | "sparkles"
+  | "chat";
+
+export interface StarterCard {
+  title: string;
+  subtitle: string;
+  icon: StarterIcon;
+  prompt?: string;
+  href?: string;
+}
+
+export interface StarterSection {
+  label: string;
+  cards: StarterCard[];
+}
+
+const JOIN_MEETING: StarterCard = {
+  title: "Join a meeting",
+  subtitle: "Find or join a meeting",
+  icon: "calendar",
+  prompt: "How do I join a meeting?",
+};
+const FIX_AV: StarterCard = {
+  title: "Fix audio or video",
+  subtitle: "Troubleshoot devices",
+  icon: "headset",
+  prompt: "I can't hear anyone in my meeting. How do I fix audio or video?",
 };
 
-const DEFAULT_PROMPTS = STARTER_PROMPTS["/"];
+const RECOMMENDED: Record<string, StarterCard[]> = {
+  "/": [JOIN_MEETING, FIX_AV],
+  "/pricing": [
+    { title: "Compare plans", subtitle: "Find the right fit", icon: "doc", prompt: "Compare the Zoiko Sema plans" },
+    { title: "AI on plans", subtitle: "Which plans include AI", icon: "sparkles", prompt: "Which plan includes AI?" },
+  ],
+  "/ai-meetings": [
+    { title: "AI summaries", subtitle: "How meeting summaries work", icon: "sparkles", prompt: "How do AI meeting summaries work?" },
+    JOIN_MEETING,
+  ],
+  "/messaging": [
+    { title: "Channels & spaces", subtitle: "Organise team chat", icon: "chat", prompt: "How do channels and spaces work?" },
+    { title: "Search & files", subtitle: "Find messages and files", icon: "doc", prompt: "How do search and file sharing work?" },
+  ],
+  "/compliance": [
+    { title: "Data protection", subtitle: "How data is protected", icon: "shield", prompt: "How does Zoiko Sema protect my data?" },
+    { title: "Admin controls", subtitle: "Policies and permissions", icon: "person", prompt: "What admin controls are available?" },
+  ],
+  "/customer-support": [
+    { title: "Account help", subtitle: "Sign-in and account", icon: "person", prompt: "I need help with my account" },
+    FIX_AV,
+  ],
+  "/help-center": [
+    { title: "Account help", subtitle: "Sign-in and account", icon: "person", prompt: "I need help with my account" },
+    FIX_AV,
+  ],
+};
 
-export function starterPromptsForPath(pathname: string): string[] {
-  return STARTER_PROMPTS[pathname] ?? DEFAULT_PROMPTS;
+const EXPLORE: StarterCard[] = [
+  { title: "Plans & pricing", subtitle: "Compare and learn", icon: "doc", prompt: "Tell me about plans and pricing" },
+  { title: "Sema features", subtitle: "Discover capabilities", icon: "star", prompt: "What can Zoiko Sema do?" },
+];
+
+const CONTACT: StarterCard[] = [
+  { title: "Get support", subtitle: "Open a support case", icon: "help", href: "/customer-support" },
+  { title: "Talk to sales", subtitle: "Speak with a specialist", icon: "person", href: "/contact-sales" },
+];
+
+export function starterSectionsForPath(pathname: string): StarterSection[] {
+  return [
+    { label: "Recommended", cards: RECOMMENDED[pathname] ?? RECOMMENDED["/"] },
+    { label: "Explore", cards: EXPLORE },
+    { label: "Contact", cards: CONTACT },
+  ];
 }
 
 /**
