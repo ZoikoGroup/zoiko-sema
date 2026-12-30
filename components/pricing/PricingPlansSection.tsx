@@ -81,8 +81,16 @@ function formatPrice(amount: number): string {
   return `$${isWhole ? rounded.toFixed(0) : rounded.toFixed(2)}`;
 }
 
-export default function PricingPlansSection() {
-  const [billing, setBilling] = useState<"monthly" | "annual">("annual");
+interface PricingPlansSectionProps {
+  defaultBilling?: "monthly" | "annual";
+  compareHref?: string;
+}
+
+export default function PricingPlansSection({
+  defaultBilling = "annual",
+  compareHref = "#comparison",
+}: PricingPlansSectionProps) {
+  const [billing, setBilling] = useState<"monthly" | "annual">(defaultBilling);
 
   return (
     <>
@@ -295,7 +303,7 @@ export default function PricingPlansSection() {
           {/* Compare plans link */}
           <div className="mt-10 text-center">
             <a
-              href="#comparison"
+              href={compareHref}
               className="pps-compare-link inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#3B5BFF]"
             >
               Compare plans in detail
